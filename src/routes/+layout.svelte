@@ -1,8 +1,16 @@
 <script>
-  let mode = $state("portfolio");
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import Logo from "$lib/Logo.svelte";
+
+  let { children } = $props();
+
+  let mode = $derived(
+    page.url.pathname.startsWith("/codex") ? "codex" : "portfolio",
+  );
 
   function toggleMode() {
-    mode = mode === "portfolio" ? "codex" : "portfolio";
+    goto(mode === "portfolio" ? "/codex" : "/portfolio");
   }
 </script>
 
@@ -10,35 +18,101 @@
   <!-- 🌐 NAVBAR -->
   <nav class="navbar">
     {#if mode === "portfolio"}
-      <a class="btn" href="/">Home</a>
-      <a class="btn" href="/about">About</a>
-      <a class="btn" href="/resume">Resume</a>
-      <a class="btn" href="/contact">Contact</a>
-      <a class="btn" href="https://github.com/Taylorlcj" target="_blank"
-        >Programming</a
+      <a
+        class="btn logo"
+        href="/portfolio"
+        class:selected={page.url.pathname === "/portfolio"}
       >
+        <Logo />
+      </a>
+
+      <a
+        class="btn"
+        href="/portfolio/about"
+        class:selected={page.url.pathname === "/portfolio/about"}
+      >
+        About
+      </a>
+
+      <a
+        class="btn"
+        href="/portfolio/resume"
+        class:selected={page.url.pathname === "/portfolio/resume"}
+      >
+        Resume
+      </a>
+
+      <a
+        class="btn"
+        href="/portfolio/contact"
+        class:selected={page.url.pathname === "/portfolio/contact"}
+      >
+        Contact
+      </a>
+      <a class="btn" href="https://github.com/Taylorlcj" target="_blank">
+        Programming
+      </a>
     {:else}
-      <a class="btn" href="/codex">Home</a>
-      <a class="btn" href="/codex/realms">Realms</a>
-      <a class="btn" href="/codex/icons">Icons</a>
-      <a class="btn" href="/codex/artifacts">Artifacts</a>
-      <a class="btn" href="/codex/settings">Settings</a>
+      <a
+        class="btn logo"
+        href="/portfolio"
+        class:selected={page.url.pathname === "/codex"}
+      >
+        <Logo />
+      </a>
+
+      <a
+        class="btn"
+        href="/codex/realms"
+        class:selected={page.url.pathname === "/codex/realms"}
+      >
+        Realms
+      </a>
+
+      <a
+        class="btn"
+        href="/codex/icons"
+        class:selected={page.url.pathname === "/codex/icons"}
+      >
+        Icons
+      </a>
+
+      <a
+        class="btn"
+        href="/codex/artifacts"
+        class:selected={page.url.pathname === "/codex/artifacts"}
+      >
+        Artifacts
+      </a>
+
+      <a
+        class="btn"
+        href="/codex/settings"
+        class:selected={page.url.pathname === "/codex/settings"}
+      >
+        Settings
+      </a>
     {/if}
 
-    <button class="toggle" onclick={toggleMode}>
-      {mode === "portfolio" ? "Codex" : "Portfolio"}
+    <button class="mode-toggle" onclick={toggleMode}>
+      {mode === "portfolio" ? "Switch to Codex" : "Switch to Portfolio"}
     </button>
   </nav>
 
   <!-- PAGE CONTENT -->
   <main>
-    <slot />
+    {@render children()}
   </main>
 </div>
 
 <style>
+  :global(html),
+  :global(body) {
+    margin: 0rem;
+    padding: 0rem;
+  }
   /* =========================
-     🌐 PORTFOLIO THEME (EDIT THIS)
+     🌐 PORTFOLIO THEME
   ========================== */
   .portfolio {
     --primary: #0b8f8a; /* teal */
@@ -53,7 +127,7 @@
   }
 
   /* =========================
-     📚 CODEX THEME (EDIT THIS)
+     📚 CODEX THEME
   ========================== */
   .codex {
     --primary: #800020; /* maroon */
@@ -73,6 +147,7 @@
   .portfolio,
   .codex {
     min-height: 100dvh;
+    width: 100%;
     background: var(--bg-gradient);
     color: var(--text);
     transition:
@@ -80,7 +155,7 @@
       color 0.3s ease;
     font-family: system-ui, sans-serif;
   }
-  
+
   main {
     padding-top: 50px;
   }
@@ -101,8 +176,8 @@
     padding: 0.5rem;
     border-radius: 999px;
 
-    background: var(--primary);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    background: var(--neutral);
+    box-shadow: 0 10px 30px var(--muted);
     backdrop-filter: blur(10px);
   }
 
@@ -125,14 +200,20 @@
   }
 
   .btn:hover {
-    background: var(--neutral);
+    background: var(--primary);
     transform: translateY(-1px);
+  }
+
+  .btn.selected {
+    background: var(--primary);
+    box-shadow: 0 0 20px var(--primary);
+    opacity: 1;
   }
 
   /* =========================
      🔘 MODE TOGGLE BUTTON
   ========================== */
-  .toggle {
+  .mode-toggle {
     background: var(--text);
     color: var(--primary);
 
@@ -146,8 +227,18 @@
     transition: all 0.2s ease;
   }
 
-  .toggle:hover {
+  .mode-toggle:hover {
     opacity: 0.85;
     transform: translateY(-1px);
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>
